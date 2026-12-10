@@ -8,24 +8,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: vitasdk/vitasdk:latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Install VitaSDK
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git curl wget bzip2 make cmake python3 tar ca-certificates
-          mkdir -p "$HOME/vitasdk"
-          sudo chown -R "$(id -u):$(id -g)" "$HOME/vitasdk"
-          git clone --depth 1 https://github.com/vitasdk/vdpm.git /tmp/vdpm
-          cd /tmp/vdpm
-          VITASDK="$HOME/vitasdk" ./bootstrap-vitasdk.sh
-          echo "VITASDK=$HOME/vitasdk" >> $GITHUB_ENV
-          echo "$HOME/vitasdk/bin" >> $GITHUB_PATH
-          "$HOME/vitasdk/bin/vdpm" install taihen
 
       - name: Build project
         run: |
           cmake -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
           cmake --build build
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: vita-tv-cast-plugin
+          path: build/*.suprx
