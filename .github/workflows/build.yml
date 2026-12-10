@@ -16,7 +16,7 @@ jobs:
 
       - name: Build project
         run: |
-          cmake -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
+          cmake -S .github/workflows -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
           cmake --build build
 
       - name: Upload plugin
