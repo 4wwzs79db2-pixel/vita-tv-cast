@@ -1,0 +1,29 @@
+cmake_minimum_required(VERSION 3.10)
+
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+  if(DEFINED ENV{VITASDK})
+    set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "toolchain file")
+  else()
+    message(FATAL_ERROR "Set VITASDK environment variable!")
+  endif()
+endif()
+
+project(vita_tv_cast C)
+include("${VITASDK}/share/vita.cmake" REQUIRED)
+
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -O2")
+
+add_library(tvcast SHARED
+  src/main.c
+)
+
+target_link_libraries(tvcast
+  taihen_stub
+  SceNet_stub
+  SceNetCtl_stub
+  SceDisplay_stub
+  SceKernelThreadMgr_stub
+  SceKernelModulemgr_stub
+)
+
+vita_create_self(tvcast.suprx tvcast UNSAFE)
