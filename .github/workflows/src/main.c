@@ -121,7 +121,7 @@ static int http_server_thread(SceSize args, void *argp) {
     return sceKernelExitDeleteThread(0);
 }
 
-void _start() __attribute__ ((weak, alias("module_start")));
+int _start() __attribute__ ((weak, alias("module_start")));
 
 int module_start(SceSize argc, const void *args) {
     (void)argc;
