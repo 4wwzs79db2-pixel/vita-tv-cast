@@ -16,12 +16,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git curl wget bzip2 make cmake python3 tar ca-certificates
+          mkdir -p "$HOME/vitasdk"
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/vitasdk"
           git clone --depth 1 https://github.com/vitasdk/vdpm.git /tmp/vdpm
           cd /tmp/vdpm
-          ./bootstrap-vitasdk.sh
-          echo "VITASDK=/usr/local/vitasdk" >> $GITHUB_ENV
-          echo "/usr/local/vitasdk/bin" >> $GITHUB_PATH
-          /usr/local/vitasdk/bin/vdpm install taihen
+          VITASDK="$HOME/vitasdk" ./bootstrap-vitasdk.sh
+          echo "VITASDK=$HOME/vitasdk" >> $GITHUB_ENV
+          echo "$HOME/vitasdk/bin" >> $GITHUB_PATH
+          "$HOME/vitasdk/bin/vdpm" install taihen
 
       - name: Build project
         run: |
