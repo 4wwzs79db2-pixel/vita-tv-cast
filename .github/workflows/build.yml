@@ -15,11 +15,11 @@ jobs:
       - name: Install VitaSDK
         run: |
           sudo apt-get update
-          sudo apt-get install -y wget bzip2 make cmake git python3
-          wget -q https://github.com/vitasdk/vdpm/releases/latest/download/vdpm-linux-x64.tar.bz2
-          tar -xjf vdpm-linux-x64.tar.bz2
-          cd vdpm
-          ./vdpm vita-headers vita-toolchain
+          sudo apt-get install -y curl bzip2 make cmake git python3
+          export VITASDK=/usr/local/vitasdk
+          export PATH=$VITASDK/bin:$PATH
+          curl -fsSL https://github.com/vitasdk/vdpm/releases/latest/download/bootstrap-vitasdk.sh | VITASDK_CHANNEL=2026.08 bash
+          vdpm install taihen
 
       - name: Build project
         run: |
