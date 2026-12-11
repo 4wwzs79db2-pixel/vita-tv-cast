@@ -20,6 +20,7 @@ add_executable(tvcast
 
 target_link_libraries(tvcast
   taihen_stub
+  SceIofilemgr_stub
   SceNet_stub
   SceNetCtl_stub
   SceDisplay_stub
