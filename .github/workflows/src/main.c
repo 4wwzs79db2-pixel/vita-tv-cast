@@ -86,6 +86,10 @@ static int http_server_thread(SceSize args, void *argp) {
 
 int _start(SceSize argc, const void *args) __attribute__((weak, alias("module_start")));
 
+int _free_vita_newlib(void) {
+    return 0;
+}
+
 int module_start(SceSize argc, const void *args) {
     g_running = 1;
     g_thread_id = sceKernelCreateThread("tvcast_thread", http_server_thread, 0x10000100, 0x10000, 0, 0, NULL);
