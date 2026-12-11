@@ -1,6 +1,7 @@
 #include <psp2/kernel/modulemgr.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/kernel/processmgr.h>
+#include <psp2/io/fcntl.h>
 #include <psp2/net/net.h>
 #include <psp2/net/netctl.h>
 #include <psp2/display.h>
@@ -13,21 +14,37 @@
 static int g_running = 1;
 static SceUID g_thread_id = -1;
 
+static void write_status(const char *msg) {
+    SceUID fd = sceIoOpen("ur0:tai/tvcast_status.txt", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+    if (fd >= 0) {
+        sceIoWrite(fd, msg, strlen(msg));
+        sceIoClose(fd);
+    }
+}
+
 static int http_server_thread(SceSize args, void *argp) {
+    write_status("1: traad startet, venter 5 sek\n");
     sceKernelDelayThread(5 * 1000 * 1000);
 
-    sceSysmoduleLoadModule(SCE_SYSMODULE_NET);
+    write_status("2: loader net-modul\n");
+    int mod_res = sceSysmoduleLoadModule(SCE_SYSMODULE_NET);
 
-    SceNetInitParam net_init;
     static char net_mem[128 * 1024];
+    SceNetInitParam net_init;
     net_init.memory = net_mem;
     net_init.size = sizeof(net_mem);
     net_init.flags = 0;
-    sceNetInit(&net_init);
-    sceNetCtlInit();
+    int net_res = sceNetInit(&net_init);
+    int ctl_res = sceNetCtlInit();
+
+    char buf[256];
+    snprintf(buf, sizeof(buf), "3: mod=%d net=%d ctl=%d\n", mod_res, net_res, ctl_res);
+    write_status(buf);
 
     int srv = sceNetSocket("tvcast_srv", SCE_NET_AF_INET, SCE_NET_SOCK_STREAM, SCE_NET_IPPROTO_TCP);
     if (srv < 0) {
+        snprintf(buf, sizeof(buf), "4: socket fejlede (%d)\n", srv);
+        write_status(buf);
         return 0;
     }
 
@@ -41,11 +58,23 @@ static int http_server_thread(SceSize args, void *argp) {
     addr.sin_port = sceNetHtons(SERVER_PORT);
     addr.sin_addr.s_addr = SCE_NET_INADDR_ANY;
 
-    if (sceNetBind(srv, (const SceNetSockaddr *)&addr, sizeof(addr)) < 0 ||
-        sceNetListen(srv, 4) < 0) {
+    int bind_res = sceNetBind(srv, (const SceNetSockaddr *)&addr, sizeof(addr));
+    if (bind_res < 0) {
+        snprintf(buf, sizeof(buf), "5: bind fejlede (%d)\n", bind_res);
+        write_status(buf);
         sceNetSocketClose(srv);
         return 0;
     }
+
+    int listen_res = sceNetListen(srv, 4);
+    if (listen_res < 0) {
+        snprintf(buf, sizeof(buf), "6: listen fejlede (%d)\n", listen_res);
+        write_status(buf);
+        sceNetSocketClose(srv);
+        return 0;
+    }
+
+    write_status("7: klar og lytter paa port 8080\n");
 
     while (g_running) {
         SceNetSockaddrIn client_addr;
@@ -55,6 +84,8 @@ static int http_server_thread(SceSize args, void *argp) {
             sceKernelDelayThread(100 * 1000);
             continue;
         }
+
+        write_status("8: klient tilsluttet\n");
 
         char req[512];
         memset(req, 0, sizeof(req));
