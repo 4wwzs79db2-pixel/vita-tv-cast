@@ -13,7 +13,7 @@ include("${VITASDK}/share/vita.cmake" REQUIRED)
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -O2")
 
-add_library(tvcast SHARED
+add_executable(tvcast
   src/main.c
 )
 
@@ -27,3 +27,4 @@ target_link_libraries(tvcast
 )
 
 vita_create_self(tvcast.suprx tvcast UNSAFE)
+vita_create_stubs(tvcast tvcast.suprx ${CMAKE_CURRENT_SOURCE_DIR}/tvcast.yml)
