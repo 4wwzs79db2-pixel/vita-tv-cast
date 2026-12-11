@@ -15,7 +15,7 @@ static int g_running = 1;
 static SceUID g_thread_id = -1;
 
 static void write_status(const char *msg) {
-    SceUID fd = sceIoOpen("ur0:tai/tvcast_status.txt", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+    SceUID fd = sceIoOpen("ux0:tvcast_status.txt", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
     if (fd >= 0) {
         sceIoWrite(fd, msg, strlen(msg));
         sceIoClose(fd);
@@ -122,6 +122,7 @@ int _free_vita_newlib(void) {
 }
 
 int module_start(SceSize argc, const void *args) {
+    write_status("0: module_start kaldt\n");
     g_running = 1;
     g_thread_id = sceKernelCreateThread("tvcast_thread", http_server_thread, 0x10000100, 0x10000, 0, 0, NULL);
     if (g_thread_id >= 0) {
