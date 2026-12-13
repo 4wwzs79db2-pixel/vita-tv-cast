@@ -29,5 +29,4 @@ target_link_libraries(tvcast
   SceKernelModulemgr_stub
 )
 
-vita_create_stubs(tvcast.yml tvcast ${CMAKE_CURRENT_SOURCE_DIR}/tvcast.yml)
 vita_create_self(tvcast.suprx tvcast UNSAFE)
