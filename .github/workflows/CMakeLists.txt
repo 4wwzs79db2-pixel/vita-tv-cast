@@ -12,7 +12,7 @@ project(vita_tv_cast C)
 include("${VITASDK}/share/vita.cmake" REQUIRED)
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -O2")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -nostartfiles -Wl,-q -Wl,-e,module_start")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -nostartfiles -Wl,-q -Wl,-e,module_start -Wl,--unresolved-symbols=ignore-in-shared-libs")
 
 add_executable(tvcast
   src/main.c
@@ -29,4 +29,5 @@ target_link_libraries(tvcast
   SceKernelModulemgr_stub
 )
 
+vita_create_stubs(tvcast.yml tvcast ${CMAKE_CURRENT_SOURCE_DIR}/tvcast.yml)
 vita_create_self(tvcast.suprx tvcast UNSAFE)
