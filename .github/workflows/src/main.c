@@ -9,6 +9,8 @@
 #include <string.h>
 #include <stdio.h>
 
+PSP2_MODULE_INFO(0, 0, "tvcast");
+
 #define SERVER_PORT 8080
 
 static int g_running = 1;
