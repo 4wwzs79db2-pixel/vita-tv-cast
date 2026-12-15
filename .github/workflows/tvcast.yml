@@ -6,3 +6,12 @@ tvcast:
   main:
     start: module_start
     stop: module_stop
+  modules:
+    tvcast:
+      nid: 0x12345678
+      libraries:
+        tvcast_lib:
+          nid: 0x87654321
+          functions:
+            - module_start
+            - module_stop
